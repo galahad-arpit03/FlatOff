@@ -4,10 +4,26 @@
 
 FlatOff is a group-booking app for home services in Indian housing societies. One resident starts a booking, neighbours join it, and a single verified provider serves everyone in one visit at a lower price.
 
-> **Status: planning.** Nothing is built yet. This README describes the product and the proposed design. Prices, percentages and targets are starting assumptions to test in a pilot.
+**[Website](https://galahad-arpit03.github.io/FlatOff/)** · **[Open the app](https://galahad-arpit03.github.io/FlatOff/app/)** · **[Download for Android](https://github.com/galahad-arpit03/FlatOff/releases/latest)**
+
+![FlatOff: more flats, more off](website/assets/img/share.png)
+
+> **Status: working preview.** The resident, provider and admin apps are complete and run on your device with a sample society. Neighbours, codes and payments are simulated. The backend and database come next. Prices, percentages and targets are starting assumptions to test in a pilot.
+
+## Try it
+
+Open the app, enter any valid 10-digit mobile number, and use society code `PALM14`. Switch to the provider or admin view from **Profile**.
+
+| Guide | For |
+| --- | --- |
+| [User guide](docs/USER_GUIDE.md) | Finding your way around the app |
+| [Build and release](docs/BUILD.md) | Running, testing, signing and publishing |
+| [Architecture](docs/ARCHITECTURE.md) | How the code works, and how to add the backend |
+| [Pilot kit](docs/PILOT_KIT.md) | Running the first real group by hand |
 
 ## Contents
 
+1. [Try it](#try-it)
 1. [The problem](#the-problem)
 2. [How it works](#how-it-works)
 3. [Who benefits](#who-benefits)
@@ -60,7 +76,7 @@ A society WhatsApp group can gather names, but it doesn't verify workers, fix pr
 | Car wash | Vehicles are already parked in one place | 3 |
 | Deep cleaning | High order value, with peaks before festivals | 3 |
 
-The pilot offers AC servicing only. One service done well proves the model before more are added.
+The preview app includes all five. A real pilot should still start with AC servicing only, because one service done well proves the model before more are added.
 
 ## Pricing and revenue
 
@@ -108,12 +124,12 @@ These three commitments are conditions for launch:
 - Pay a deposit, then the balance
 - Confirm the job, rate it, and raise a warranty claim
 
-**Providers** (mobile web)
+**Providers**
 - Accept or decline a whole drive
 - See the flat-by-flat schedule and assign workers
 - Mark jobs started and finished, and request approval for extras
 
-**Admin** (web)
+**Admin**
 - Approve societies, providers and workers
 - Manage services, price tiers and rate cards
 - Reassign drives and handle refunds, disputes and claims
@@ -141,21 +157,21 @@ These three commitments are conditions for launch:
 
 | Layer | Choice | Reason |
 | --- | --- | --- |
-| Resident app | Flutter, Android first | One codebase that can extend to iOS |
-| Provider and admin | Next.js | Works in a browser, no install needed |
-| Backend | NestJS (TypeScript), as a single service | Simple to run at pilot scale |
-| Database | PostgreSQL | Reliable transactions for joins and payments |
+| Resident, provider and admin app (built) | React, TypeScript, Capacitor | One codebase for every browser and Android |
+| Website (built) | HTML, CSS, JavaScript | Fast, with nothing to maintain |
+| Backend (next) | NestJS (TypeScript), as a single service | Simple to run at pilot scale |
+| Database (next) | PostgreSQL | Reliable transactions for joins and payments |
 | Background jobs | Redis and BullMQ | Cutoffs, reminders and refunds |
 | Payments | An Indian gateway with UPI, refunds and split payouts | Provider to be selected |
 | Notifications | FCM, with WhatsApp or SMS for key updates | Reaches residents who miss push alerts |
 
-### Architecture
+### Planned architecture
 
 ```mermaid
 flowchart LR
     R[Resident app] --> API[Backend API]
-    P[Provider web] --> API
-    A[Admin web] --> API
+    P[Provider view] --> API
+    A[Admin view] --> API
     API --> DB[(PostgreSQL)]
     API --> Q[Redis job queue]
     Q --> N[Push, WhatsApp, SMS]
@@ -194,7 +210,7 @@ stateDiagram-v2
 | `Payment` | booking, type, amount, gateway reference, status |
 | `Claim` | booking, issue, photos, resolution |
 
-### Main API endpoints
+### Planned API endpoints
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
@@ -221,6 +237,9 @@ stateDiagram-v2
 
 ## Roadmap
 
+The app for all three phases is built. What remains is the backend, the database and running the service with real people.
+
+
 | Phase | Goal | Move on when |
 | --- | --- | --- |
 | **0. Manual test** | Run one AC drive with a form, a WhatsApp group and UPI | 10 or more homes pay, and the provider wants to do it again |
@@ -228,7 +247,7 @@ stateDiagram-v2
 | **2. Repeat use** | Add RO servicing, pest control and reminders | Residents return for a second service |
 | **3. City scale** | Add car wash, deep cleaning and more providers in one city | Each drive makes money after support and warranty costs |
 
-**Start with Phase 0.** It tests the biggest question, whether neighbours will book and pay together, before any code is written.
+**Run Phase 0 before building the backend.** It tests the biggest question, whether neighbours will book and pay together. The [pilot kit](docs/PILOT_KIT.md) has everything you need.
 
 ## Measuring success
 

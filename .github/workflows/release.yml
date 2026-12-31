@@ -1,0 +1,19 @@
+# Publishes a GitHub release when a version tag is pushed.
+# The signed APK is built locally (see docs/BUILD.md) and committed to the `apk` branch,
+# so the signing key never has to leave the owner's computer.
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: apk, path: apk }
+      - run: cd apk && sha256sum --check FlatOff.apk.sha256
+      - run: gh release create "$GITHUB_REF_NAME" apk/FlatOff.apk apk/FlatOff.apk.sha256 --title "FlatOff $GITHUB_REF_NAME" --notes-file "docs/releases/$GITHUB_REF_NAME.md" --verify-tag
+        env: { GH_TOKEN: '${{ github.token }}' }
