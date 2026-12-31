@@ -1,0 +1,15 @@
+# Reference media and local files
+*.mp4
+node_modules/
+dist/
+_site/
+.DS_Store
+*.log
+*.keystore
+*.jks
+keystore.properties
+local.properties
+*.apk
+*.aab
+test-results/
+playwright-report/
