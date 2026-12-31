@@ -1,0 +1,5 @@
+const C='flatoff-app-myc3xha3',F=["./","./logo.svg","./manifest.webmanifest","./icon-192.png","./assets/index-Cd7hQtnH.js","./assets/web-xFNL05zZ.js","./assets/bricolage-grotesque-extra-wght-normal-C_duwAv3.woff2","./assets/bricolage-grotesque-latin-ext-wght-normal-C9D8_D4y.woff2","./assets/bricolage-grotesque-latin-wght-normal-icZdXV1O.woff2","./assets/bricolage-grotesque-vietnamese-wght-normal-Cu4hhym5.woff2","./assets/figtree-latin-ext-wght-normal-BIPWKNyR.woff2","./assets/figtree-latin-wght-normal-BotCrtXF.woff2","./assets/index-DHP4zG6q.css"];
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('flatoff-app-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||!r.url.startsWith(self.registration.scope))return;
+if(r.mode==='navigate')e.respondWith(fetch(r).catch(()=>caches.match('./')));else e.respondWith(caches.match(r).then(m=>m||fetch(r)));});
