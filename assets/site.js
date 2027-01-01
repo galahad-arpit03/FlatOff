@@ -22,14 +22,14 @@
   const person = (x, hair, shirt) => `<g class="in"><circle cx="${x}" cy="43" r="6.5" fill="#8a4b2f"/><path d="M${x - 7} 42a7 7 0 0 1 14 0q-7-5-14 0z" fill="${hair}"/><path d="M${x - 11} 66q0-16 11-16t11 16z" fill="${shirt}"/></g>`;
   const curtain = (c) => `<path class="in" d="M24 22h12q-1 22-7 44h-5zM96 22H84q1 22 7 44h5z" fill="${c}"/>`;
   const extras = [
-    () => person(50, '#1d1512', '#e9719d') + curtain('#fff3d1'),
-    () => curtain('#e9719d') + '<path d="M28 84v-6m7 6v-8m6 8v-5" stroke="#2f7d55" stroke-width="5" stroke-linecap="round"/>',
-    () => person(70, '#55545a', '#0c3b2d') + '<path d="M22 70h76" stroke="#0c3b2d"/><path d="M30 70h13v15H30z" fill="#e9719d"/><path d="M48 70h10v11H48z" fill="#ffc43a"/><path d="M78 70h14v17H78z" fill="#7fb3c9"/>',
-    () => '<g class="in"><path d="M60 22v10" stroke="#0c3b2d" stroke-width="1.5"/><path d="M52 39a8 7 0 0 1 16 0z" fill="#c22a1c"/></g>' + person(38, '#1d1512', '#7fb3c9'),
-    () => curtain('#7fb3c9') + person(64, '#1d1512', '#c22a1c'),
-    () => '<path d="M80 84q-3-12 4-20 8 8 4 20z" fill="#2f7d55"/>' + person(46, '#9a9aa0', '#fff'),
+    () => person(50, '#1d1512', '#a8483a') + curtain('#fff0cf'),
+    () => curtain('#e08a4a') + '<path d="M28 84v-6m7 6v-8m6 8v-5" stroke="#2c6b58" stroke-width="5" stroke-linecap="round"/>',
+    () => person(70, '#55545a', '#23407e') + '<path d="M22 70h76" stroke="#0b1533"/><path d="M30 70h13v15H30z" fill="#c9d3ee"/><path d="M48 70h10v11H48z" fill="#e08a4a"/><path d="M78 70h14v17H78z" fill="#8fa3d6"/>',
+    () => '<g class="in"><path d="M60 22v10" stroke="#0b1533" stroke-width="1.5"/><path d="M52 39a8 7 0 0 1 16 0z" fill="#a8483a"/></g>' + person(38, '#1d1512', '#23407e'),
+    () => curtain('#f0a75a') + person(64, '#1d1512', '#7c3b52'),
+    () => '<path d="M80 84q-3-12 4-20 8 8 4 20z" fill="#2c6b58"/>' + person(46, '#9a9aa0', '#fff'),
   ];
-  const flatSvg = (i) => `<svg viewBox="0 0 120 104" aria-hidden="true"><path d="M0 0h120v104H0z" fill="${Math.floor(i / 2) % 2 ? '#fff' : '#fff6f9'}"/><path class="glass" d="M24 22h72v62H24z"/>${extras[(i * 5 + Math.floor(i / 6)) % 6]()}<path d="M24 22h72v62H24zM60 22v62" fill="none" stroke="#0c3b2d" stroke-width="3"/><path d="M14 72h92M20 72v20m10-20v20m10-20v20m10-20v20m10-20v20m10-20v20m10-20v20m10-20v20m10-20v20" stroke="#0c3b2d" stroke-width="2"/><path d="M8 91h104v8H8z" fill="#e9719d"/>${i % 3 === 1 ? '<path d="M99 30h19v15H99z" fill="#dfe8e4" stroke="#0c3b2d" stroke-width="1.5"/><circle cx="108.5" cy="37.5" r="5" fill="none" stroke="#0c3b2d" stroke-width="1.5"/>' : ''}</svg>`;
+  const flatSvg = (i) => `<svg viewBox="0 0 120 104" aria-hidden="true"><path d="M0 0h120v104H0z" fill="${Math.floor(i / 2) % 2 ? '#0f1a3d' : '#121f47'}"/><path class="glass" d="M24 22h72v62H24z"/>${extras[(i * 5 + Math.floor(i / 6)) % 6]()}<path d="M24 22h72v62H24zM60 22v62" fill="none" stroke="#060c20" stroke-width="3"/><path d="M14 72h92M20 72v20m10-20v20m10-20v20m10-20v20m10-20v20m10-20v20m10-20v20m10-20v20m10-20v20" stroke="#8c9ac4" stroke-width="1.6"/><path d="M8 91h104v6H8z" fill="#34477f"/>${i % 3 === 1 ? '<path d="M99 30h19v15H99z" fill="#34477f" stroke="#8c9ac4" stroke-width="1.5"/><circle cx="108.5" cy="37.5" r="5" fill="none" stroke="#8c9ac4" stroke-width="1.5"/>' : ''}</svg>`;
 
   const slider = $('homes');
   if (slider) {
