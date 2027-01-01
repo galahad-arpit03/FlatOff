@@ -1,48 +1,116 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const rupees = (n) => `₹${n.toLocaleString('en-IN')}`;
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  const prices = window.FLATOFF_PRICES;
+  const tiersOf = (name) => Object.entries(prices[name].tiers).map(([min, price]) => ({ min: Number(min), price }));
+  const priceAt = (name, homes) => tiersOf(name).filter((t) => homes >= t.min).pop()?.price;
 
-  // Live group price
-  const slider = $('homes');
-  if (slider) {
-    const prices = window.FLATOFF_PRICES;
-    let service = 'AC servicing';
-    const windows = Array.from({ length: 24 }, (_, i) => {
-      const w = document.createElement('i');
-      w.style.order = 24 - i;
-      $('tower').append(w);
-      return w;
-    });
-    const paint = () => {
-      const homes = Number(slider.value);
-      const { solo, tiers } = prices[service];
-      const steps = Object.entries(tiers).map(([min, price]) => ({ min: Number(min), price }));
-      const now = steps.filter((t) => homes >= t.min).pop();
-      const next = steps.find((t) => homes < t.min);
-      windows.forEach((w, i) => w.classList.toggle('on', i < homes));
-      $('price').textContent = rupees(now ? now.price : solo);
-      $('solo').textContent = now ? rupees(solo) : '';
-      $('count').textContent = `${homes} flat${homes === 1 ? '' : 's'}`;
-      slider.setAttribute('aria-valuetext', `${homes} flats, ${rupees(now ? now.price : solo)} each`);
-      const more = next && next.min - homes;
-      $('hint').textContent = !next ? `Best price. Together you save ${rupees((solo - now.price) * homes)}.`
-        : now ? `${more} more flat${more === 1 ? '' : 's'} and everyone pays ${rupees(next.price)}.`
-          : `The group needs ${more} more flat${more === 1 ? '' : 's'} to go ahead at ${rupees(next.price)}.`;
-      for (const b of $('tabs').children) b.setAttribute('aria-pressed', b.dataset.name === service);
-    };
+  const serviceButtons = (box, onPick) => {
     for (const name of Object.keys(prices)) {
       const b = document.createElement('button');
       b.type = 'button';
       b.dataset.name = name;
       b.textContent = name.replace(' servicing', '');
-      b.onclick = () => { service = name; paint(); };
-      $('tabs').append(b);
+      b.onclick = () => onPick(name);
+      box.append(b);
     }
-    slider.addEventListener('input', paint);
+    return (name) => { for (const b of box.children) b.setAttribute('aria-pressed', b.dataset.name === name); };
+  };
+
+  // ---------- The building on the home page ----------
+  const person = (x, hair, shirt) => `<g class="in"><circle cx="${x}" cy="43" r="6.5" fill="#8a4b2f"/><path d="M${x - 7} 42a7 7 0 0 1 14 0q-7-5-14 0z" fill="${hair}"/><path d="M${x - 11} 66q0-16 11-16t11 16z" fill="${shirt}"/></g>`;
+  const curtain = (c) => `<path class="in" d="M24 22h12q-1 22-7 44h-5zM96 22H84q1 22 7 44h5z" fill="${c}"/>`;
+  const extras = [
+    () => person(50, '#1d1512', '#e9719d') + curtain('#fff3d1'),
+    () => curtain('#e9719d') + '<path d="M28 84v-6m7 6v-8m6 8v-5" stroke="#2f7d55" stroke-width="5" stroke-linecap="round"/>',
+    () => person(70, '#55545a', '#0c3b2d') + '<path d="M22 70h76" stroke="#0c3b2d"/><path d="M30 70h13v15H30z" fill="#e9719d"/><path d="M48 70h10v11H48z" fill="#ffc43a"/><path d="M78 70h14v17H78z" fill="#7fb3c9"/>',
+    () => '<g class="in"><path d="M60 22v10" stroke="#0c3b2d" stroke-width="1.5"/><path d="M52 39a8 7 0 0 1 16 0z" fill="#c22a1c"/></g>' + person(38, '#1d1512', '#7fb3c9'),
+    () => curtain('#7fb3c9') + person(64, '#1d1512', '#c22a1c'),
+    () => '<path d="M80 84q-3-12 4-20 8 8 4 20z" fill="#2f7d55"/>' + person(46, '#9a9aa0', '#fff'),
+  ];
+  const flatSvg = (i) => `<svg viewBox="0 0 120 104" aria-hidden="true"><path d="M0 0h120v104H0z" fill="${Math.floor(i / 2) % 2 ? '#fff' : '#fff6f9'}"/><path class="glass" d="M24 22h72v62H24z"/>${extras[(i * 5 + Math.floor(i / 6)) % 6]()}<path d="M24 22h72v62H24zM60 22v62" fill="none" stroke="#0c3b2d" stroke-width="3"/><path d="M14 72h92M20 72v20m10-20v20m10-20v20m10-20v20m10-20v20m10-20v20m10-20v20m10-20v20m10-20v20" stroke="#0c3b2d" stroke-width="2"/><path d="M8 91h104v8H8z" fill="#e9719d"/>${i % 3 === 1 ? '<path d="M99 30h19v15H99z" fill="#dfe8e4" stroke="#0c3b2d" stroke-width="1.5"/><circle cx="108.5" cy="37.5" r="5" fill="none" stroke="#0c3b2d" stroke-width="1.5"/>' : ''}</svg>`;
+
+  const slider = $('homes');
+  if (slider) {
+    let service = 'AC servicing';
+    const order = [17, 9, 20, 3, 12, 22, 6, 15, 1, 19, 10, 5, 23, 13, 8, 0, 18, 11, 4, 21, 14, 2, 16, 7];
+    let timer;
+    const flats = order.map((_, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'flat'; b.tabIndex = -1; b.innerHTML = flatSvg(i);
+      b.onclick = () => { stop(); b.classList.toggle('on'); slider.value = Math.max(1, flats.filter((f) => f.classList.contains('on')).length); label(); if (!flats.some((f) => f.classList.contains('on'))) b.classList.add('on'); };
+      $('tower').append(b);
+      return b;
+    });
+    const label = () => {
+      const homes = Number(slider.value);
+      const { solo } = prices[service];
+      const now = priceAt(service, homes);
+      const next = tiersOf(service).find((t) => homes < t.min);
+      $('price').textContent = rupees(now ?? solo);
+      $('solo').textContent = now ? rupees(solo) : '';
+      $('count').textContent = plural(homes, 'flat');
+      slider.setAttribute('aria-valuetext', `${plural(homes, 'flat')}, ${rupees(now ?? solo)} each`);
+      const more = next && plural(next.min - homes, 'more flat');
+      $('hint').textContent = !next ? `Best price. Together you save ${rupees((solo - now) * homes)}.`
+        : now ? `${more} and everyone pays ${rupees(next.price)}.`
+          : `The group needs ${more} to go ahead at ${rupees(next.price)}.`;
+      mark(service);
+    };
+    const light = (n) => { slider.value = n; order.forEach((flat, i) => flats[flat].classList.toggle('on', i < n)); label(); };
+    const stop = () => clearInterval(timer);
+    const mark = serviceButtons($('tabs'), (name) => { stop(); service = name; label(); });
+    slider.addEventListener('input', () => { stop(); light(Number(slider.value)); });
+    const goal = Number(slider.value);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) light(goal);
+    else { let n = 1; light(n); timer = setInterval(() => { light(++n); if (n >= goal) stop(); }, 130); }
+  }
+
+  // ---------- The phone beside the steps ----------
+  const steps = document.querySelectorAll('.steps [data-shot]');
+  const phone = document.querySelector('.how .phone');
+  if (phone && 'IntersectionObserver' in window) {
+    const show = (name) => phone.querySelectorAll('img').forEach((i) => { i.hidden = i.dataset.name !== name; });
+    const seen = new IntersectionObserver((all) => all.forEach((e) => { if (e.isIntersecting) show(e.target.dataset.shot); }), { rootMargin: '-35% 0px -55%' });
+    steps.forEach((x) => seen.observe(x));
+  }
+
+  // ---------- What a provider earns ----------
+  const jobs = $('jobs');
+  if (jobs) {
+    let service = 'AC servicing';
+    const paint = () => {
+      const homes = Number(jobs.value);
+      const bill = priceAt(service, homes) * homes;
+      const minutes = prices[service].minutes * homes;
+      const hours = Math.round(minutes / 6) / 10;
+      $('jobcount').textContent = plural(homes, 'home');
+      $('billed').textContent = rupees(bill);
+      $('earned').textContent = rupees(Math.round(bill * 0.88));
+      $('hours').textContent = plural(hours, 'hour');
+      jobs.setAttribute('aria-valuetext', `${plural(homes, 'home')}, you keep ${$('earned').textContent}`);
+      mark(service);
+    };
+    const mark = serviceButtons($('jobtabs'), (name) => { service = name; paint(); });
+    jobs.addEventListener('input', paint);
     paint();
   }
 
-  // Contact form: opens a pre-written GitHub issue
+  // ---------- Copy a message ----------
+  const copy = $('copy');
+  if (copy) copy.onclick = async () => {
+    const text = [...document.querySelectorAll('#message p')].map((p) => p.textContent).join('\n\n');
+    try { await navigator.clipboard.writeText(text); $('copied').textContent = 'Copied. Paste it into your group.'; } catch {
+      getSelection().selectAllChildren($('message'));
+      $('copied').textContent = 'The message is selected. Copy it from here.';
+    }
+  };
+
+  // Close the phone menu after choosing a link on the same page
+  document.querySelectorAll('.menu a').forEach((a) => a.addEventListener('click', () => { a.closest('details').open = false; }));
+
+  // ---------- Contact form: opens a pre-written GitHub issue ----------
   const form = $('contact');
   if (form) {
     const titles = { society: 'FlatOff for my society', provider: 'Working with FlatOff', problem: 'Problem in the app', other: 'Question' };
